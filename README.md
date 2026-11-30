@@ -3,6 +3,12 @@
 
 An end-to-end precision agriculture platform combining real-time IoT soil and environmental telemetry with Machine Learning inference to optimize irrigation and crop health management.
 
+Alongside water-stress classification, the dashboard includes an experimental
+irrigation-depth regression estimate and converts it to liters for a specified
+plot area. That regressor is trained on synthetic, rule-generated targets; its
+metrics do not establish accuracy on real farms. Physical IoT input remains part
+of the project, while manual simulation supports demonstrations without hardware.
+
 ---
 
 ## 👥 Project Team & Modular Structure
@@ -102,16 +108,27 @@ AgroLens_AI/
 
 ## 🚀 Running the Project
 
+### Neon PostgreSQL database
+For a live deployment, set the `ConnectionStrings__DefaultConnection` environment variable to the connection string provided by Neon. Keep this value in your hosting provider's secret/environment-variable settings; do not commit it to the repository.
+
+For local PowerShell testing, set it in the same terminal before starting the API:
+```powershell
+$env:ConnectionStrings__DefaultConnection = "<your Neon connection string>"
+```
+The API creates the database tables on startup. If no Neon connection string is set, local Development runs use SQLite (`agrosense_local.db`); other environments fail at startup rather than silently using a local database.
+
 ### 1. Step 1: Clean Architecture Backend API (Md. Tahmidul Alam Ahad)
 ```bash
 cd backend/src/AgroSense.API
 dotnet run
 ```
-- Swagger API Docs: `http://localhost:5000/swagger`
+- Swagger API Docs: `http://localhost:5288/swagger`
 
 ### 2. Step 2: ML Inference Engine (Abdur Rahman)
 ```bash
 cd ml-service
+python training/generate_irrigation_dataset.py
+python training/train_irrigation.py
 uvicorn app.main:app --reload --port 8000
 ```
 - FastAPI Docs: `http://localhost:8000/docs`
@@ -119,6 +136,9 @@ uvicorn app.main:app --reload --port 8000
 ### 3. Step 3: React Dashboard (Mohammad Tareq Aziz)
 ```bash
 cd frontend
+pnpm install
 pnpm run dev
 ```
 - Web Application: `http://localhost:5173`
+- The dashboard connects to `http://localhost:5288/api` by default. Set
+  `VITE_API_BASE_URL` in `frontend/.env.local` to override it.
