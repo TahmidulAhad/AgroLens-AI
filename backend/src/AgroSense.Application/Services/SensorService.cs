@@ -33,7 +33,8 @@ public class SensorService : ISensorService
         await _db.SaveChangesAsync(cancellationToken);
 
         // Auto-predict via ML service
-        var predictionResult = await _mlService.PredictAsync(dto.SoilMoisture, dto.Temperature, dto.Humidity, "iot", cancellationToken);
+        var predictionResult = await _mlService.PredictAsync(
+            dto.SoilMoisture, dto.Temperature, dto.Humidity, "iot", cancellationToken: cancellationToken);
 
         if (predictionResult != null)
         {
@@ -72,4 +73,3 @@ public class SensorService : ISensorService
             .FirstOrDefaultAsync(cancellationToken);
     }
 }
-

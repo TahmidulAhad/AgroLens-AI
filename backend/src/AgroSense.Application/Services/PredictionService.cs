@@ -19,7 +19,8 @@ public class PredictionService : IPredictionService
 
     public async Task<PredictionResponseDto?> PredictAsync(PredictRequestDto dto, CancellationToken cancellationToken = default)
     {
-        var mlResult = await _mlService.PredictAsync(dto.SoilMoisture, dto.Temperature, dto.Humidity, dto.Source, cancellationToken);
+        var mlResult = await _mlService.PredictAsync(
+            dto.SoilMoisture, dto.Temperature, dto.Humidity, dto.Source, dto.AreaM2, cancellationToken);
         if (mlResult == null)
             return null;
 
@@ -45,6 +46,8 @@ public class PredictionService : IPredictionService
             IrrigationRecommendation = prediction.IrrigationRecommendation,
             Confidence = prediction.Confidence,
             Explanation = prediction.Explanation,
+            IrrigationNeedMm = mlResult.irrigation_need_mm,
+            IrrigationVolumeLiters = mlResult.irrigation_volume_liters,
             Timestamp = prediction.Timestamp
         };
     }
@@ -58,4 +61,3 @@ public class PredictionService : IPredictionService
             .ToListAsync(cancellationToken);
     }
 }
-

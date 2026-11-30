@@ -16,7 +16,13 @@ public class MLService : IMLService
         _config = config;
     }
 
-    public async Task<MLPredictionResultDto?> PredictAsync(float soilMoisture, float temperature, float humidity, string source, CancellationToken cancellationToken = default)
+    public async Task<MLPredictionResultDto?> PredictAsync(
+        float soilMoisture,
+        float temperature,
+        float humidity,
+        string source,
+        float? areaM2 = null,
+        CancellationToken cancellationToken = default)
     {
         var mlServiceUrl = _config["MLService:BaseUrl"] ?? "http://localhost:8000";
 
@@ -25,6 +31,7 @@ public class MLService : IMLService
             soil_moisture = soilMoisture,
             temperature = temperature,
             humidity = humidity,
+            area_m2 = areaM2,
             source = source
         };
 
@@ -42,4 +49,3 @@ public class MLService : IMLService
         }
     }
 }
-
