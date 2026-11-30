@@ -9,15 +9,24 @@ namespace AgroSense.Infrastructure;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        bool isDevelopment)
     {
         var connectionString = configuration.GetConnectionString("DefaultConnection");
 
         services.AddDbContext<AppDbContext>(options =>
         {
-            if (!string.IsNullOrEmpty(connectionString) && !connectionString.Contains("YOUR_NEONDB_HOST"))
+            if (!string.IsNullOrWhiteSpace(connectionString) &&
+                !connectionString.Contains("YOUR_NEONDB_HOST", StringComparison.OrdinalIgnoreCase))
             {
                 options.UseNpgsql(connectionString);
+            }
+            else if (!isDevelopment)
+            {
+                throw new InvalidOperationException(
+                    "ConnectionStrings:DefaultConnection must be configured outside Development.");
             }
             else
             {
@@ -33,4 +42,3 @@ public static class DependencyInjection
         return services;
     }
 }
-

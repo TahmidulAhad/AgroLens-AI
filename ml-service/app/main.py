@@ -53,7 +53,10 @@ def health_check():
 @app.get("/model-info")
 def model_info():
     _, _, metadata = ml_model.get_model()
-    return metadata or {"error": "No metadata available"}
+    return {
+        **(metadata or {}),
+        "irrigation_model": ml_model.get_irrigation_metadata(),
+    }
 
 
 @app.post("/predict", response_model=PredictResponse)
@@ -63,7 +66,8 @@ def predict(request: PredictRequest):
             soil_moisture=request.soil_moisture,
             temperature=request.temperature,
             humidity=request.humidity,
-            source=request.source or "manual"
+            source=request.source or "manual",
+            area_m2=request.area_m2,
         )
         return result
     except FileNotFoundError as e:

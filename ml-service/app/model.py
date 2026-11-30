@@ -1,3 +1,9 @@
+"""
+Model loader and prediction logic with SHAP explainability.
+
+Owner: Abdur Rahman (230241117)
+"""
+
 import os
 import json
 import joblib
@@ -11,6 +17,8 @@ MODELS_DIR = os.path.join(BASE_DIR, "models")
 _model = None
 _encoder = None
 _metadata = None
+_irrigation_model = None
+_irrigation_metadata = None
 
 RECOMMENDATION_MAP = {
     "High":   "Irrigation Needed",
@@ -19,23 +27,35 @@ RECOMMENDATION_MAP = {
 }
 
 def load_model():
-    global _model, _encoder, _metadata
+    global _model, _encoder, _metadata, _irrigation_model, _irrigation_metadata
 
     model_path   = os.path.join(MODELS_DIR, "agrosense_model.pkl")
     encoder_path = os.path.join(MODELS_DIR, "label_encoder.pkl")
     meta_path    = os.path.join(MODELS_DIR, "metadata.json")
+    irrigation_model_path = os.path.join(MODELS_DIR, "irrigation_model.pkl")
+    irrigation_meta_path = os.path.join(MODELS_DIR, "irrigation_metadata.json")
 
-    if not os.path.exists(model_path):
+    missing_models = [
+        path for path in (model_path, encoder_path, irrigation_model_path)
+        if not os.path.exists(path)
+    ]
+    if missing_models:
         raise FileNotFoundError(
-            "Model not found. Run: python training/train.py first."
+            "One or more models are missing. Run the existing classifier training and "
+            "`python training/train_irrigation.py` first."
         )
 
     _model   = joblib.load(model_path)
     _encoder = joblib.load(encoder_path)
+    _irrigation_model = joblib.load(irrigation_model_path)
 
     if os.path.exists(meta_path):
         with open(meta_path) as f:
             _metadata = json.load(f)
+
+    if os.path.exists(irrigation_meta_path):
+        with open(irrigation_meta_path, encoding="utf-8") as f:
+            _irrigation_metadata = json.load(f)
 
     print("[OK] Model loaded successfully.")
 
@@ -44,6 +64,12 @@ def get_model():
     if _model is None:
         load_model()
     return _model, _encoder, _metadata
+
+
+def get_irrigation_metadata():
+    if _irrigation_model is None:
+        load_model()
+    return _irrigation_metadata
 
 
 def build_explanation(feature_importances: dict, soil_moisture: float,
@@ -79,7 +105,13 @@ def build_explanation(feature_importances: dict, soil_moisture: float,
     return explanation
 
 
-def predict(soil_moisture: float, temperature: float, humidity: float, source: str = "manual") -> dict:
+def predict(
+    soil_moisture: float,
+    temperature: float,
+    humidity: float,
+    source: str = "manual",
+    area_m2: Optional[float] = None,
+) -> dict:
     model, encoder, metadata = get_model()
 
     X = np.array([[soil_moisture, temperature, humidity]])
@@ -103,12 +135,19 @@ def predict(soil_moisture: float, temperature: float, humidity: float, source: s
         }
 
     explanation = build_explanation(feature_importances, soil_moisture, temperature, humidity, risk_label)
+    irrigation_need_mm = float(_irrigation_model.predict(X)[0])
+    irrigation_need_mm = round(min(40.0, max(0.0, irrigation_need_mm)), 2)
+    irrigation_volume_liters = (
+        round(irrigation_need_mm * area_m2, 2) if area_m2 is not None else None
+    )
 
     return {
         "water_stress_risk":       risk_label,
         "irrigation_recommendation": recommendation,
         "confidence":              round(confidence, 4),
         "explanation":             explanation,
+        "irrigation_need_mm":       irrigation_need_mm,
+        "irrigation_volume_liters": irrigation_volume_liters,
         "source":                  source,
         "input_values": {
             "soil_moisture": soil_moisture,

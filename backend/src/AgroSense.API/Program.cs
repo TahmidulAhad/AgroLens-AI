@@ -5,7 +5,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add Clean Architecture Layers
 builder.Services.AddApplication();
-builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddInfrastructure(builder.Configuration, builder.Environment.IsDevelopment());
 
 // CORS for React frontend
 builder.Services.AddCors(options =>

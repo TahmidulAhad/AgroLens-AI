@@ -1,0 +1,35 @@
+{
+  "features": [
+    "soil_moisture",
+    "temperature",
+    "humidity"
+  ],
+  "target": "irrigation_need_mm",
+  "model_type": "RandomForestRegressor",
+  "training_samples": 10000,
+  "evaluation": {
+    "mae_mm": 0.01916501241973289,
+    "rmse_mm": 0.05206409765776561,
+    "r2": 0.9999880751610191
+  },
+  "model_comparison": {
+    "RandomForestRegressor": {
+      "mae_mm": 0.01916501241973289,
+      "rmse_mm": 0.05206409765776561,
+      "r2": 0.9999880751610191
+    },
+    "ExtraTreesRegressor": {
+      "mae_mm": 0.031121822943077804,
+      "rmse_mm": 0.07257266874754391,
+      "r2": 0.9999768302141614
+    }
+  },
+  "target_source": "synthetic_rule_based_estimate",
+  "assumptions": {
+    "target_soil_moisture_percent": 35,
+    "effective_root_depth_cm": 20,
+    "maximum_irrigation_depth_mm": 40,
+    "volume_conversion": "1 mm over 1 m^2 equals 1 liter"
+  },
+  "limitation": "Targets are generated from a simplified heuristic, not measured field data. Metrics describe fit to that heuristic and are not evidence of field accuracy."
+}
