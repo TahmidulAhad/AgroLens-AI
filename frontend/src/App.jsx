@@ -2,12 +2,15 @@ import { useState, useEffect } from 'react';
 import PredictForm from './components/PredictForm';
 import SensorCard from './components/SensorCard';
 import DemoDeviceCard from './components/DemoDeviceCard';
+import LeafCheckCard from './components/LeafCheckCard';
+import AboutPage from './components/AboutPage';
 import SensorChart from './components/SensorChart';
 import AlertBanner from './components/AlertBanner';
 import PredictionHistory from './components/PredictionHistory';
 import { getSensorHistory, getLatestReading, getPredictionHistory } from './api/agrosense';
 
 export default function App() {
+  const [view, setView] = useState('dashboard');
   const [latestReading, setLatestReading] = useState(null);
   const [sensorHistory, setSensorHistory] = useState([]);
   const [predictions, setPredictions] = useState([]);
@@ -45,19 +48,38 @@ export default function App() {
       <header className="bg-emerald-700 text-white px-6 py-4 shadow-md">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="text-3xl">🌾</span>
+            <img src="/agrolens-logo-mark.webp" alt="AgroLens logo" className="h-11 w-11 rounded-xl shadow" />
             <div>
               <h1 className="text-xl font-bold tracking-tight">AgroSense AI</h1>
               <p className="text-emerald-200 text-xs">Hybrid IoT & Web-Based Crop Monitoring and Prediction System</p>
             </div>
           </div>
-          <div className="text-right text-xs text-emerald-100 bg-emerald-800/60 px-4 py-2 rounded-xl">
-            <p className="font-semibold text-white">Project Contributors</p>
-            <p>Md. Tahmidul Alam Ahad (230241121) · Abdur Rahman (230241117) · Mohammad Tareq Aziz (230241097)</p>
-          </div>
+          <nav className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setView('dashboard')}
+              className={`px-4 py-2 rounded-xl text-sm font-semibold ${
+                view === 'dashboard' ? 'bg-white text-emerald-800' : 'text-emerald-100 hover:bg-emerald-800/60'
+              }`}
+            >
+              Dashboard
+            </button>
+            <button
+              type="button"
+              onClick={() => setView('about')}
+              className={`px-4 py-2 rounded-xl text-sm font-semibold ${
+                view === 'about' ? 'bg-white text-emerald-800' : 'text-emerald-100 hover:bg-emerald-800/60'
+              }`}
+            >
+              About
+            </button>
+          </nav>
         </div>
       </header>
 
+      {view === 'about' ? (
+        <AboutPage onBack={() => setView('dashboard')} />
+      ) : (
       <main className="max-w-7xl mx-auto px-6 py-6 space-y-6">
         {/* Alert Banner */}
         <AlertBanner risk={lastAlert.risk} recommendation={lastAlert.recommendation} />
@@ -70,7 +92,10 @@ export default function App() {
             <SensorCard reading={latestReading} live={!!latestReading} />
             <DemoDeviceCard />
           </div>
-          <PredictForm />
+          <div className="space-y-6">
+            <PredictForm />
+            <LeafCheckCard />
+          </div>
         </div>
 
         {/* Historical Sensor Chart */}
@@ -79,8 +104,10 @@ export default function App() {
         {/* Prediction History Table */}
         <PredictionHistory predictions={predictions} />
       </main>
+      )}
 
       <footer className="text-center text-xs text-gray-400 py-6 border-t border-gray-200 mt-10">
+        <img src="/agrolens-logo.png" alt="AgroLens" className="h-14 mx-auto mb-2" />
         AgroSense AI · Intelligent Irrigation Decision Support · Powered by ASP.NET Core, FastAPI & React
       </footer>
     </div>

@@ -24,6 +24,9 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.so
+# Trained model checkpoints are never committed — they travel to each
+# laptop separately (e.g. ml-leaf/models/model.pt).
+*.pt
 .Python
 env/
 venv/
