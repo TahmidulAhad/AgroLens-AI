@@ -38,5 +38,14 @@ public class SensorDataController : ControllerBase
         var latest = await _sensorService.GetLatestAsync(cancellationToken);
         return Ok(latest);
     }
+
+    // GET /api/sensordata/virtual/latest — simulated demo sensor.
+    // Simulated data only: NEVER real hardware, NEVER saved to the database.
+    [HttpGet("virtual/latest")]
+    public async Task<IActionResult> GetVirtualLatest(CancellationToken cancellationToken)
+    {
+        var latest = await _sensorService.GetVirtualLatestAsync(cancellationToken);
+        return Ok(latest);
+    }
 }
 

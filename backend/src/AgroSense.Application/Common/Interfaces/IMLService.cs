@@ -11,4 +11,5 @@ public interface IMLService
         string source,
         float? areaM2 = null,
         CancellationToken cancellationToken = default);
+    Task<MLCompareResultDto?> PredictCompareAsync(float soilMoisture, float temperature, float humidity, string source, CancellationToken cancellationToken = default);
 }

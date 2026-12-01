@@ -48,4 +48,30 @@ public class MLService : IMLService
             return null;
         }
     }
+
+    public async Task<MLCompareResultDto?> PredictCompareAsync(float soilMoisture, float temperature, float humidity, string source, CancellationToken cancellationToken = default)
+    {
+        var mlServiceUrl = _config["MLService:BaseUrl"] ?? "http://localhost:8000";
+
+        var payload = new
+        {
+            soil_moisture = soilMoisture,
+            temperature = temperature,
+            humidity = humidity,
+            source = source
+        };
+
+        try
+        {
+            var response = await _httpClient.PostAsJsonAsync($"{mlServiceUrl}/predict/compare", payload, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+                return null;
+
+            return await response.Content.ReadFromJsonAsync<MLCompareResultDto>(cancellationToken: cancellationToken);
+        }
+        catch
+        {
+            return null;
+        }
+    }
 }

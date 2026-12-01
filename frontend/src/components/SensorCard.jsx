@@ -6,12 +6,13 @@ export default function SensorCard({ reading, live = false }) {
     return (
       <div className="bg-white rounded-2xl shadow p-6">
         <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-          📡 Live IoT Sensor
+          📡 AgroSense Device
           <span className="ml-auto flex items-center gap-1 text-xs text-gray-400">
             <WifiOff size={14} /> Offline
           </span>
         </h2>
-        <p className="text-gray-400 text-sm py-8 text-center">No sensor data yet. Connect ESP32 or use Manual Simulation.</p>
+        <p className="text-xs text-gray-500 -mt-3 mb-2">Row 1 — real ESP32 hardware</p>
+        <p className="text-gray-400 text-sm py-8 text-center">Real ESP32 hardware — currently Offline. No sensor data yet. Run the demo from the Virtual Device (Demo) below.</p>
       </div>
     );
   }
@@ -19,7 +20,7 @@ export default function SensorCard({ reading, live = false }) {
   return (
     <div className="bg-white rounded-2xl shadow p-6">
       <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-        📡 Live IoT Sensor
+        📡 AgroSense Device
         {live && (
           <span className="ml-auto flex items-center gap-1 text-xs text-green-600 font-medium">
             <Wifi size={14} /> Live

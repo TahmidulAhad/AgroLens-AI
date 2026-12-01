@@ -17,3 +17,19 @@ class PredictResponse(BaseModel):
     irrigation_volume_liters: Optional[float] = None
     source: str
     input_values: dict
+
+
+class ModelPrediction(BaseModel):
+    model: str
+    water_stress_risk: str
+    irrigation_recommendation: str
+    confidence: float
+    explanation: str
+
+
+class CompareResponse(BaseModel):
+    random_forest: ModelPrediction
+    mlp: ModelPrediction
+    agreement: bool
+    source: str
+    input_values: dict

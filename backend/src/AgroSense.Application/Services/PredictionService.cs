@@ -52,6 +52,32 @@ public class PredictionService : IPredictionService
         };
     }
 
+    // Live ML-vs-DL comparison. Deliberately NOT saved to the database:
+    // a comparison is a demo/analysis call, not a prediction record.
+    public async Task<ComparePredictionResponseDto?> PredictCompareAsync(PredictRequestDto dto, CancellationToken cancellationToken = default)
+    {
+        var mlResult = await _mlService.PredictCompareAsync(dto.SoilMoisture, dto.Temperature, dto.Humidity, dto.Source, cancellationToken);
+        if (mlResult == null)
+            return null;
+
+        static ModelPredictionDto Map(MLModelPredictionDto m) => new()
+        {
+            Model = m.model,
+            WaterStressRisk = m.water_stress_risk,
+            IrrigationRecommendation = m.irrigation_recommendation,
+            Confidence = m.confidence,
+            Explanation = m.explanation
+        };
+
+        return new ComparePredictionResponseDto
+        {
+            RandomForest = Map(mlResult.random_forest),
+            Mlp = Map(mlResult.mlp),
+            Agreement = mlResult.agreement,
+            Timestamp = DateTime.UtcNow
+        };
+    }
+
     public async Task<IEnumerable<Prediction>> GetHistoryAsync(int page = 1, int pageSize = 20, CancellationToken cancellationToken = default)
     {
         return await _db.Predictions

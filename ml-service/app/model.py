@@ -19,6 +19,7 @@ _encoder = None
 _metadata = None
 _irrigation_model = None
 _irrigation_metadata = None
+_mlp_model = None
 
 RECOMMENDATION_MAP = {
     "High":   "Irrigation Needed",
@@ -72,6 +73,26 @@ def get_irrigation_metadata():
     return _irrigation_metadata
 
 
+def load_mlp_model():
+    """Load the MLP (deep learning) model. Optional at startup: warns if missing."""
+    global _mlp_model
+
+    mlp_path = os.path.join(MODELS_DIR, "mlp_model.pkl")
+
+    if not os.path.exists(mlp_path):
+        raise FileNotFoundError(
+            "MLP model not found. Place mlp_model.pkl in models/ (trained separately)."
+        )
+
+    _mlp_model = joblib.load(mlp_path)
+
+    print("[OK] MLP model loaded successfully.")
+
+
+def get_mlp_model():
+    if _mlp_model is None:
+        load_mlp_model()
+    return _mlp_model
 def build_explanation(feature_importances: dict, soil_moisture: float,
                       temperature: float, humidity: float, risk: str) -> str:
     """Build a human-readable explanation string."""
@@ -153,5 +174,64 @@ def predict(
             "soil_moisture": soil_moisture,
             "temperature":   temperature,
             "humidity":      humidity
+        }
+    }
+
+
+def predict_compare(soil_moisture: float, temperature: float, humidity: float, source: str = "manual") -> dict:
+    """Run BOTH models on the same inputs and return the results side by side.
+
+    Random Forest is the served model (predict() above, unchanged).
+    MLP is the deep-learning model in models/mlp_model.pkl.
+
+    The delivered mlp_model.pkl is a sklearn Pipeline(StandardScaler +
+    MLPClassifier) on the SAME three raw features in the SAME order, with
+    the SAME label classes as label_encoder.pkl — so pass RAW features;
+    the pipeline scales internally. Do NOT uncomment the SCALER HOOK
+    below: a separate scaler transform would double-scale the inputs
+    and silently corrupt the MLP predictions.
+    """
+    rf = predict(soil_moisture, temperature, humidity, source)
+
+    mlp = get_mlp_model()
+    _, encoder, _ = get_model()
+
+    X = np.array([[soil_moisture, temperature, humidity]])
+    # NOTE: the delivered mlp_model.pkl is a Pipeline that scales internally.
+    # Do NOT transform X here — a separate scaler would double-scale it.
+    # (SCALER HOOK — only for a bare MLPClassifier trained on scaled inputs:
+    #   X = _mlp_scaler.transform(X))
+    mlp_idx = mlp.predict(X)[0]
+    mlp_proba = mlp.predict_proba(X)[0]
+
+    mlp_risk = encoder.inverse_transform([mlp_idx])[0]
+    mlp_confidence = float(mlp_proba[mlp_idx])
+
+    rf_entry = {
+        "model": "Random Forest (ML)",
+        "water_stress_risk": rf["water_stress_risk"],
+        "irrigation_recommendation": rf["irrigation_recommendation"],
+        "confidence": rf["confidence"],
+        "explanation": rf["explanation"],
+    }
+
+    mlp_entry = {
+        "model": "MLP (Deep Learning)",
+        "water_stress_risk": mlp_risk,
+        "irrigation_recommendation": RECOMMENDATION_MAP.get(mlp_risk, "Monitor"),
+        "confidence": round(mlp_confidence, 4),
+        "explanation": ("MLP (deep learning) prediction from the same three inputs "
+                        "(soil moisture, temperature, humidity)."),
+    }
+
+    return {
+        "random_forest": rf_entry,
+        "mlp": mlp_entry,
+        "agreement": rf_entry["water_stress_risk"] == mlp_entry["water_stress_risk"],
+        "source": source,
+        "input_values": {
+            "soil_moisture": soil_moisture,
+            "temperature": temperature,
+            "humidity": humidity
         }
     }
