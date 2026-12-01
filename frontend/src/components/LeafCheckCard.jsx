@@ -6,15 +6,15 @@ const LEAF_API_URL = import.meta.env.VITE_LEAF_API_URL || 'http://127.0.0.1:8001
 // Keep it to simple, safe steps; for a sure diagnosis talk to an
 // agriculture officer.
 const CARE_ADVICE = {
-  Healthy: 'Pata sustho ache. Niyomito porjobekkhon chaliye jan.',
+  Healthy: 'পাতা সুস্থ আছে। নিয়মিত পর্যবেক্ষণ চালিয়ে যান।',
   Bacterial_spot:
-    'Akranto pata soriye felun. Pata vijiye pani diben na; gachher charpashe batas cholachol rakhun.',
+    'আক্রান্ত পাতা সরিয়ে ফেলুন। পাতা ভিজিয়ে পানি দেবেন না; গাছের চারপাশে বাতাস চলাচল রাখুন।',
   Early_blight:
-    'Akranto pata soran, goray pani din (patay na), gachher niche porishkar rakhun.',
+    'আক্রান্ত পাতা সরান, গোড়ায় পানি দিন (পাতায় না), গাছের নিচে পরিষ্কার রাখুন।',
   Late_blight:
-    'Joruri — akranto ongsho druto alada korun, jate rog na chhoray. Krishi officer-er poramorsho nin.',
+    'জরুরি — আক্রান্ত অংশ দ্রুত আলাদা করুন, যাতে রোগ না ছড়ায়। কৃষি অফিসারের পরামর্শ নিন।',
   Leaf_mold:
-    'Batas cholachol baran, patay pani jomte diben na, akranto pata soriye felun.',
+    'বাতাস চলাচল বাড়ান, পাতায় পানি জমতে দেবেন না, আক্রান্ত পাতা সরিয়ে ফেলুন।',
 };
 
 const SEVERITY_STYLE = {
@@ -55,13 +55,13 @@ export default function LeafCheckCard() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Leaf service theke uttor pelam na.');
+        setError(data.error || 'লিফ সার্ভিস থেকে উত্তর পেলাম না।');
         return;
       }
       setResult(data);
     } catch {
       setError(
-        'Leaf service cholche na — run_all.bat-er 4th window (Leaf Service, port 8001) start korun.'
+        'লিফ সার্ভিস চলছে না — run_all.bat-এর ৪র্থ উইন্ডো (Leaf Service, port 8001) চালু করুন।'
       );
     } finally {
       setChecking(false);
@@ -86,7 +86,7 @@ export default function LeafCheckCard() {
         </span>
       </div>
       <p className="text-sm text-gray-500 mt-1">
-        Tomato pata-r chobi din — model bole dibe pata sustho, na kon rog.
+        টমেটো পাতার ছবি দিন — মডেল বলে দেবে পাতা সুস্থ, নাকি কোন রোগ।
       </p>
 
       {/* Photo picker + preview */}
@@ -111,7 +111,7 @@ export default function LeafCheckCard() {
               onClick={clearPhoto}
               className="absolute top-2 right-2 bg-white/90 text-gray-700 text-xs font-semibold px-2 py-1 rounded-full shadow"
             >
-              ✕ Soran
+              ✕ সরান
             </button>
           </div>
         ) : (
@@ -120,7 +120,7 @@ export default function LeafCheckCard() {
             onClick={() => inputRef.current && inputRef.current.click()}
             className="w-full border-2 border-dashed border-emerald-300 rounded-xl py-8 text-emerald-700 font-semibold hover:bg-emerald-50"
           >
-            📷 Pata-r chobi tulun / upload korun
+            📷 পাতার ছবি তুলুন / আপলোড করুন
           </button>
         )}
       </div>
@@ -131,7 +131,7 @@ export default function LeafCheckCard() {
         disabled={!photo || checking}
         className="mt-4 w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 text-white font-semibold py-2.5 rounded-xl"
       >
-        {checking ? 'Dekha hocche…' : '🔍 Check Leaf'}
+        {checking ? 'দেখা হচ্ছে…' : '🔍 Check Leaf'}
       </button>
 
       {/* Error */}
@@ -153,10 +153,10 @@ export default function LeafCheckCard() {
                 }`}
               >
                 {result.severity === 'low'
-                  ? 'Sustho'
+                  ? 'সুস্থ'
                   : result.severity === 'high'
-                    ? 'Guruttopurno'
-                    : 'Majhari'}
+                    ? 'গুরুত্বপূর্ণ'
+                    : 'মাঝারি'}
               </span>
             </div>
             <p className="text-sm text-gray-600">
@@ -165,17 +165,17 @@ export default function LeafCheckCard() {
           </div>
           <div className="px-4 py-3 space-y-2">
             <p className="text-sm">
-              <span className="font-semibold">Ki korben: </span>
-              {CARE_ADVICE[result.disease] || 'Krishi officer-er poramorsho nin.'}
+              <span className="font-semibold">কী করবেন: </span>
+              {CARE_ADVICE[result.disease] || 'কৃষি অফিসারের পরামর্শ নিন।'}
             </p>
             {result.confidence < 60 && (
               <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-                Confidence kom — nishchit na. Porishkar alo-te abar ekta chobi tulun.
+                কনফিডেন্স কম — নিশ্চিত না। পরিষ্কার আলোতে আবার একটি ছবি তুলুন।
               </p>
             )}
             {result.top3 && result.top3.length > 1 && (
               <div className="text-xs text-gray-500">
-                <p className="font-semibold text-gray-600">Onno somvabona:</p>
+                <p className="font-semibold text-gray-600">অন্য সম্ভাবনা:</p>
                 {result.top3.slice(1).map((t) => (
                   <p key={t.disease}>
                     {t.disease} — {t.confidence}%
@@ -188,9 +188,8 @@ export default function LeafCheckCard() {
       )}
 
       <p className="text-xs text-gray-400 mt-4">
-        Model: MobileNetV2 · Tomato 5 rog · Val accuracy 89.3% (lab chobi-te mapa).
-        Poramorsho-gulo sadharon jotno nirdeshona; nischito hote krishi
-        officer-er sathe kotha bolun.
+        মডেল: MobileNetV2 · টমেটোর ৫ রোগ · Val accuracy 89.3% (ল্যাব ছবিতে মাপা)।
+        পরামর্শগুলো সাধারণ যত্ন নির্দেশনা; নিশ্চিত হতে কৃষি অফিসারের সাথে কথা বলুন।
       </p>
     </div>
   );
