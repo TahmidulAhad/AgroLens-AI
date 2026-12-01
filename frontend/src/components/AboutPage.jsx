@@ -23,7 +23,10 @@ export default function AboutPage({ onBack }) {
           runs by itself and shows how the device connects to the field and
           how irrigation responds. Leaf Check uses a trained CNN to look at
           a tomato leaf photo and tell whether the leaf is healthy or which
-          disease it has.
+          disease it has. The device itself carries an ESP32-CAM, so it can
+          photograph leaves in the field and send the photo to the leaf
+          service for diagnosis — the Leaf Check page also accepts photos
+          taken with a phone.
         </p>
         <p className="text-gray-600 mt-3 leading-relaxed">
           It is built to help farmers decide <em>when</em> and <em>how

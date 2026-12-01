@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import PredictForm from './components/PredictForm';
 import SensorCard from './components/SensorCard';
 import DemoDeviceCard from './components/DemoDeviceCard';
-import LeafCheckCard from './components/LeafCheckCard';
+import LeafCheckPage from './components/LeafCheckPage';
 import AboutPage from './components/AboutPage';
 import SensorChart from './components/SensorChart';
 import AlertBanner from './components/AlertBanner';
@@ -73,12 +73,23 @@ export default function App() {
             >
               About
             </button>
+            <button
+              type="button"
+              onClick={() => setView('leaf-check')}
+              className={`px-4 py-2 rounded-xl text-sm font-semibold ${
+                view === 'leaf-check' ? 'bg-white text-emerald-800' : 'text-emerald-100 hover:bg-emerald-800/60'
+              }`}
+            >
+              Leaf Doctor
+            </button>
           </nav>
         </div>
       </header>
 
       {view === 'about' ? (
         <AboutPage onBack={() => setView('dashboard')} />
+      ) : view === 'leaf-check' ? (
+        <LeafCheckPage onBack={() => setView('dashboard')} />
       ) : (
       <main className="max-w-7xl mx-auto px-6 py-6 space-y-6">
         {/* Alert Banner */}
@@ -94,7 +105,6 @@ export default function App() {
           </div>
           <div className="space-y-6">
             <PredictForm />
-            <LeafCheckCard />
           </div>
         </div>
 
