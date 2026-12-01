@@ -26,7 +26,8 @@ export default function AboutPage({ onBack }) {
           disease it has. The device itself carries an ESP32-CAM, so it can
           photograph leaves in the field and send the photo to the leaf
           service for diagnosis — the Leaf Check page also accepts photos
-          taken with a phone.
+          taken with a phone. The leaf CNN behind the Leaf Doctor page is
+          Tahmidul Alam Ahad's own contribution to the project.
         </p>
         <p className="text-gray-600 mt-3 leading-relaxed">
           It is built to help farmers decide <em>when</em> and <em>how
@@ -58,7 +59,7 @@ export default function AboutPage({ onBack }) {
             <tr className="border-t border-emerald-100 bg-white">
               <td className="px-4 py-2 font-medium">Md. Tahmidul Alam Ahad</td>
               <td className="px-4 py-2">230241121</td>
-              <td className="px-4 py-2">Backend API &amp; Ingestion</td>
+              <td className="px-4 py-2">Backend API &amp; Ingestion; Leaf CNN (Leaf Doctor)</td>
             </tr>
             <tr className="border-t border-emerald-100 bg-emerald-50/60">
               <td className="px-4 py-2 font-medium">Abdur Rahman</td>
