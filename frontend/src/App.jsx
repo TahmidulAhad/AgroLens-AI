@@ -1,20 +1,17 @@
 import { useState, useEffect } from 'react';
 import PredictForm from './components/PredictForm';
 import SensorCard from './components/SensorCard';
-import VirtualSensorCard from './components/VirtualSensorCard';
+import DemoDeviceCard from './components/DemoDeviceCard';
 import SensorChart from './components/SensorChart';
 import AlertBanner from './components/AlertBanner';
 import PredictionHistory from './components/PredictionHistory';
-import { getSensorHistory, getLatestReading, getPredictionHistory, getVirtualLatestReading } from './api/agrosense';
+import { getSensorHistory, getLatestReading, getPredictionHistory } from './api/agrosense';
 
 export default function App() {
   const [latestReading, setLatestReading] = useState(null);
   const [sensorHistory, setSensorHistory] = useState([]);
   const [predictions, setPredictions] = useState([]);
   const [lastAlert, setLastAlert] = useState({ risk: null, recommendation: null });
-
-  const [virtualReading, setVirtualReading] = useState(null);
-  const [virtualError, setVirtualError] = useState(false);
 
   const refresh = async () => {
     try {
@@ -42,26 +39,6 @@ export default function App() {
     return () => clearInterval(interval);
   }, []);
 
-  // Virtual Device (Demo): live simulated readings, polled every 5 s.
-  // Separate from the 8 s real-sensor refresh above — the two devices
-  // are independent by design.
-  useEffect(() => {
-    const fetchVirtual = async () => {
-      try {
-        const res = await getVirtualLatestReading();
-        setVirtualReading(res.data);
-        setVirtualError(false);
-      } catch {
-        // Keep the last simulated reading on screen; retry on next tick.
-        setVirtualError(true);
-      }
-    };
-
-    fetchVirtual();
-    const virtualInterval = setInterval(fetchVirtual, 5000);
-    return () => clearInterval(virtualInterval);
-  }, []);
-
   return (
     <div className="min-h-screen bg-gray-50 text-gray-800">
       {/* Header */}
@@ -87,11 +64,11 @@ export default function App() {
 
         {/* Live IoT Sensor — two device rows (Boss spec, 1 Dec 2026) */}
         {/* Row 1 = real ESP32 hardware ("AgroSense Device", Offline). */}
-        {/* Row 2 = simulated sensor ("Virtual Device (Demo)", live). */}
+        {/* Row 2 = animated field demo ("Demo Device", Live Demo ON/OFF). */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="space-y-6">
             <SensorCard reading={latestReading} live={!!latestReading} />
-            <VirtualSensorCard reading={virtualReading} error={virtualError} />
+            <DemoDeviceCard />
           </div>
           <PredictForm />
         </div>

@@ -12,7 +12,7 @@ export default function SensorCard({ reading, live = false }) {
           </span>
         </h2>
         <p className="text-xs text-gray-500 -mt-3 mb-2">Row 1 — real ESP32 hardware</p>
-        <p className="text-gray-400 text-sm py-8 text-center">Real ESP32 hardware — currently Offline. No sensor data yet. Run the demo from the Virtual Device (Demo) below.</p>
+        <p className="text-gray-400 text-sm py-8 text-center">Real ESP32 hardware — currently Offline. No sensor data yet. Run the demo from the Demo Device below.</p>
       </div>
     );
   }

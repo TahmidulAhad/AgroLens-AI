@@ -23,4 +23,13 @@ export const getPredictionHistory = (page = 1) => api.get(`/predict?page=${page}
 export const getDevices = () => api.get('/devices');
 
 export const getVirtualLatestReading = () => api.get('/sensordata/virtual/latest');
-export const predictCompare = (data) => api.post('/predict/compare', { ...data, source: 'manual' });
+
+// Demo Device auto-prediction: the demo device's own reading, fixed 100 m²
+// plot, source 'demo' so demo rows stay separate in the prediction history.
+export const predictDemo = (data) => api.post('/predict', {
+  soilMoisture: data.soilMoisture,
+  temperature: data.temperature,
+  humidity: data.humidity,
+  areaM2: 100,
+  source: 'demo',
+});
